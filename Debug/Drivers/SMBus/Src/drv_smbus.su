@@ -1,0 +1,13 @@
+../Drivers/SMBus/Src/drv_smbus.c:65:13:DRV_SMBUS_ResetTransaction	4	static
+../Drivers/SMBus/Src/drv_smbus.c:83:13:DRV_SMBUS_Complete	32	static
+../Drivers/SMBus/Src/drv_smbus.c:110:26:DRV_SMBUS_StartTransmit	24	static
+../Drivers/SMBus/Src/drv_smbus.c:123:26:DRV_SMBUS_StartReceive	32	static
+../Drivers/SMBus/Src/drv_smbus.c:137:26:DRV_SMBUS_CheckRequest	16	static
+../Drivers/SMBus/Src/drv_smbus.c:162:19:DRV_SMBUS_Init	16	static
+../Drivers/SMBus/Src/drv_smbus.c:187:19:DRV_SMBUS_ReadWord	32	static
+../Drivers/SMBus/Src/drv_smbus.c:232:19:DRV_SMBUS_WriteWord	24	static
+../Drivers/SMBus/Src/drv_smbus.c:281:19:DRV_SMBUS_ReadBlock	24	static
+../Drivers/SMBus/Src/drv_smbus.c:341:19:DRV_SMBUS_WriteBlock	24	static
+../Drivers/SMBus/Src/drv_smbus.c:400:6:HAL_SMBUS_MasterTxCpltCallback	24	static
+../Drivers/SMBus/Src/drv_smbus.c:464:6:HAL_SMBUS_MasterRxCpltCallback	24	static
+../Drivers/SMBus/Src/drv_smbus.c:563:6:HAL_SMBUS_ErrorCallback	16	static

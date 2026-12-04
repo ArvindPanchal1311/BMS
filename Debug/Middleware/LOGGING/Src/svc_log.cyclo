@@ -1,0 +1,4 @@
+../Middleware/LOGGING/Src/svc_log.c:22:20:SVC_Log_GetLevelString	5
+../Middleware/LOGGING/Src/svc_log.c:44:6:SVC_Log_Init	1
+../Middleware/LOGGING/Src/svc_log.c:49:6:SVC_Log_SetLevel	1
+../Middleware/LOGGING/Src/svc_log.c:54:17:SVC_Log_Printf	11

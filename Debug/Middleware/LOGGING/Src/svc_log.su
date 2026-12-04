@@ -1,0 +1,4 @@
+../Middleware/LOGGING/Src/svc_log.c:22:20:SVC_Log_GetLevelString	16	static
+../Middleware/LOGGING/Src/svc_log.c:44:6:SVC_Log_Init	16	static
+../Middleware/LOGGING/Src/svc_log.c:49:6:SVC_Log_SetLevel	16	static
+../Middleware/LOGGING/Src/svc_log.c:54:17:SVC_Log_Printf	296	static

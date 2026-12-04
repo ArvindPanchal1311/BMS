@@ -1,0 +1,6 @@
+../Middleware/BQ41Z90/Src/svc_bq41z90.c:47:13:SVC_BQ41Z90_MA_Complete	2
+../Middleware/BQ41Z90/Src/svc_bq41z90.c:71:19:SVC_BQ41Z90_SBS_ReadWord	1
+../Middleware/BQ41Z90/Src/svc_bq41z90.c:89:19:SVC_BQ41Z90_SBS_WriteWord	1
+../Middleware/BQ41Z90/Src/svc_bq41z90.c:109:19:SVC_BQ41Z90_MA_ReadBlock	4
+../Middleware/BQ41Z90/Src/svc_bq41z90.c:163:13:SVC_BQ41Z90_MA_WriteCallback	3
+../Middleware/BQ41Z90/Src/svc_bq41z90.c:205:13:SVC_BQ41Z90_MA_ReadCallback	4

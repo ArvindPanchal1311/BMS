@@ -1,0 +1,9 @@
+../Drivers/UART/Src/drv_uart_dma.c:40:10:DRV_UART_DMA_GetTxDropped	4	static
+../Drivers/UART/Src/drv_uart_dma.c:48:13:UART_DMA_RingPush	24	static
+../Drivers/UART/Src/drv_uart_dma.c:69:6:DRV_UART_DMA_Init	8	static
+../Drivers/UART/Src/drv_uart_dma.c:86:26:UART_DMA_TxStartNext	16	static
+../Drivers/UART/Src/drv_uart_dma.c:120:19:DRV_UART_DMA_Write	40	static,ignoring_inline_asm
+../Drivers/UART/Src/drv_uart_dma.c:171:19:DRV_UART_DMA_Printf	272	static
+../Drivers/UART/Src/drv_uart_dma.c:205:10:DRV_UART_DMA_Read	24	static
+../Drivers/UART/Src/drv_uart_dma.c:231:6:HAL_UARTEx_RxEventCallback	24	static
+../Drivers/UART/Src/drv_uart_dma.c:279:6:HAL_UART_TxCpltCallback	16	static
