@@ -25,6 +25,7 @@ extern "C" {
  * SBS command definitions
  *----------------------------------------------------------*/
 
+#define BQ41Z90_SBS_CMD_TEMPERATURE	     0x08U
 #define BQ41Z90_SBS_CMD_VOLTAGE          0x09U
 #define BQ41Z90_SBS_CMD_CURRENT          0x0AU
 #define BQ41Z90_SBS_CMD_RELATIVE_SOC     0x0DU
@@ -41,7 +42,7 @@ extern "C" {
 
 #define BQ41Z90_MA_BLOCK_ACCESS          0x44U
 
-#define BQ41Z90_MA_MAX_RESPONSE_SIZE     32U
+#define BQ41Z90_MA_MAX_RESPONSE_SIZE     34U
 
 /*----------------------------------------------------------
  * Callback

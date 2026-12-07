@@ -11,7 +11,7 @@
 #include "main.h"
 #include <stdint.h>
 
-#define DRV_SMBUS_MAX_BLOCK_SIZE    32U
+#define DRV_SMBUS_MAX_BLOCK_SIZE    34U
 
 typedef void (*DRV_SMBUS_Callback)(HAL_StatusTypeDef status,
 		const uint8_t *data, uint16_t length, void *context);

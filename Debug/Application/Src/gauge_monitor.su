@@ -1,0 +1,14 @@
+../Application/Src/gauge_monitor.c:91:17:GAUGE_MONITOR_ReadU32LE	16	static
+../Application/Src/gauge_monitor.c:101:13:GAUGE_MONITOR_StoreValue	16	static
+../Application/Src/gauge_monitor.c:141:13:GAUGE_MONITOR_StoreCellData	24	static
+../Application/Src/gauge_monitor.c:178:13:GAUGE_MONITOR_PrintData	8	static
+../Application/Src/gauge_monitor.c:221:13:GAUGE_MONITOR_PrintCellData	16	static
+../Application/Src/gauge_monitor.c:264:6:GAUGE_MONITOR_Init	24	static
+../Application/Src/gauge_monitor.c:283:6:GAUGE_MONITOR_Process	16	static
+../Application/Src/gauge_monitor.c:383:6:GAUGE_MONITOR_ProcessCells	24	static
+../Application/Src/gauge_monitor.c:460:6:GAUGE_MONITOR_Start	8	static
+../Application/Src/gauge_monitor.c:476:6:GAUGE_MONITOR_CellStatusStart	8	static
+../Application/Src/gauge_monitor.c:495:6:GAUGE_MONITOR_Stop	8	static
+../Application/Src/gauge_monitor.c:504:27:GAUGE_MONITOR_GetData	4	static
+../Application/Src/gauge_monitor.c:512:13:GAUGE_MONITOR_ReadCallback	24	static
+../Application/Src/gauge_monitor.c:531:13:GAUGE_MONITOR_CellReadCallback	32	static

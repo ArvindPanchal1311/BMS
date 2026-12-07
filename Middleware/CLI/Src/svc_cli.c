@@ -16,12 +16,19 @@
 #define CLI_RX_CHUNK_SIZE       64U
 #define CLI_COMMAND_SIZE        64U
 
+static SVC_CLI_CommandHandler_t appCommandHandler = NULL;
+
 /* Internal command buffer */
 static char cli_command_buffer[CLI_COMMAND_SIZE];
 
 static uint16_t cli_command_length = 0U;
 static bool cli_command_overflow = false;
 
+
+void SVC_CLI_SetCommandHandler(SVC_CLI_CommandHandler_t handler)
+{
+    appCommandHandler = handler;
+}
 
 /* -------------------------------------------------------
  * Send response to terminal
@@ -77,10 +84,14 @@ static void CLI_CommandHelp(void)
 {
     CLI_Send(
         "\r\nAvailable commands:\r\n"
-        "HELP   - Show available commands\r\n"
-        "PING   - Test communication\r\n"
-        "STATUS - Show system status\r\n"
-        "CLEAR  - Clear terminal\r\n"
+        "HELP           - Show available commands\r\n"
+        "PING           - Test communication\r\n"
+        "STATUS         - Show system status\r\n"
+        "CLEAR          - Clear terminal\r\n"
+        "GAUGE START    - Start battery monitoring\r\n"
+        "GAUGE STOP     - Stop battery monitoring\r\n"
+        "GET FW VERSION - Read firmware version\r\n"
+        "GET CHEM ID    - Read chemistry ID\r\n"
         "\r\n"
     );
 }
@@ -136,6 +147,11 @@ static void CLI_ExecuteCommand(char *command)
     else if (strcmp(command, "CLEAR") == 0)
     {
         CLI_CommandClear();
+    }
+    else if ((appCommandHandler != NULL) &&
+             (appCommandHandler(command) == true))
+    {
+        /* Application command handled */
     }
     else
     {
