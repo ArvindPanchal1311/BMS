@@ -92,6 +92,7 @@ static void CLI_CommandHelp(void)
         "GAUGE STOP     - Stop battery monitoring\r\n"
         "GET FW VERSION - Read firmware version\r\n"
         "GET CHEM ID    - Read chemistry ID\r\n"
+    	"CELL STATUS    - Read Individual Cells\r\n"
         "\r\n"
     );
 }
