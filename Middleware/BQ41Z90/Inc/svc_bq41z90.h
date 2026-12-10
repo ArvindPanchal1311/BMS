@@ -55,6 +55,10 @@ typedef void (*SVC_BQ41Z90_Callback)(
     void *context
 );
 
+
+/* SMBUS INIT*/
+HAL_StatusTypeDef SVC_SMBUS_Init(SMBUS_HandleTypeDef *hsmbus);
+
 /*----------------------------------------------------------
  * SBS APIs
  *----------------------------------------------------------*/

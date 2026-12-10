@@ -44,6 +44,11 @@ static void SVC_BQ41Z90_MA_ReadCallback(
     void *context
 );
 
+/* SMBUS INIT*/
+HAL_StatusTypeDef SVC_SMBUS_Init(SMBUS_HandleTypeDef *hsmbus){
+	return  (DRV_SMBUS_Init(hsmbus) == HAL_OK)? HAL_OK : HAL_ERROR;
+}
+
 static void SVC_BQ41Z90_MA_Complete(
     HAL_StatusTypeDef status,
     const uint8_t *data,

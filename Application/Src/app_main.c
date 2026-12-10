@@ -16,11 +16,6 @@
 #include "svc_cli.h"
 #include "svc_bq41z90.h"
 
-#include "drv_smbus.h"
-#include "drv_uart_dma.h"
-
-
-
 #include <stdint.h>
 
 //device address scanning
@@ -49,7 +44,7 @@ void APP_Main_Init(void)
 
     /* Initialize SMBus driver */
 
-    status = DRV_SMBUS_Init(&hsmbus1);
+    status = SVC_SMBUS_Init(&hsmbus1);
 
     if (status != HAL_OK)
     {

@@ -404,9 +404,8 @@ void GAUGE_MONITOR_ProcessCells(void)
                 cellResponse
             );
 
-            LOG_INFO("GAUGE", "Cell %u voltage: %lu mV",
-                     cellReadIndex + 1U,
-                     (unsigned long)cellData[cellReadIndex].presentVoltage_mV);
+//            For debugging
+//            LOG_INFO("GAUGE", "Cell %u voltage: %lu mV", cellReadIndex + 1U, (unsigned long)cellData[cellReadIndex].presentVoltage_mV);
         }
         else
         {
