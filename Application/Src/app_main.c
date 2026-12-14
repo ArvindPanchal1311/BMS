@@ -15,12 +15,14 @@
 #include "svc_log.h"
 #include "svc_cli.h"
 #include "svc_bq41z90.h"
-
+#include "bq41z90_safety.h"
 #include <stdint.h>
 
-//device address scanning
-//#define SMBUS_SCAN_START_ADDR    0x08U
-//#define SMBUS_SCAN_END_ADDR      0x77U
+#define BQ_STATUS_REFRESH_INTERVAL_MS    2000U
+
+static uint8_t statusReportPrinted = 0U;
+static uint32_t lastStatusScanTick = 0U;
+static uint32_t heartbeatTick = 0U;
 
 extern SMBUS_HandleTypeDef hsmbus1;
 
@@ -31,18 +33,13 @@ void APP_Main_Init(void)
     HAL_StatusTypeDef status;
 
     SVC_Log_Init(SVC_LOG_LEVEL_DEBUG);
-
     SVC_CLI_Init();
-
-    /* Register application command handler */
 
     SVC_CLI_SetCommandHandler(APP_Command_Execute);
 
     LOG_INFO("APP", "UART DMA Ready");
     LOG_INFO("APP", "Battery Charger BQ41Z90 Started");
     LOG_INFO("APP", "Type HELP for available commands");
-
-    /* Initialize SMBus driver */
 
     status = SVC_SMBUS_Init(&hsmbus1);
 
@@ -54,36 +51,103 @@ void APP_Main_Init(void)
 
     LOG_INFO("APP", "SMBus driver init SUCCESS");
 
-    /* Initialize gauge monitoring - not started automatically */
+    BQ41Z90_SAFETY_Init();
 
     GAUGE_MONITOR_Init();
+
+    statusReportPrinted = 0U;
+    lastStatusScanTick = HAL_GetTick();
+
+    if (BQ41Z90_SAFETY_StartMonitoring() == HAL_OK)
+    {
+        LOG_INFO("BQ", "Initial status scan started");
+    }
 }
 
 /* Application processing */
 
 void APP_Main_Process(void)
 {
-	HAL_StatusTypeDef status;
+    const BQ41Z90_SafetyData_t *status;
+    uint32_t currentTick;
 
-	/* Existing heartbeat LED */
-//	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_13, SET);
-//	HAL_Delay(500);
-//
-//	HAL_GPIO_WritePin(GPIOB, GPIO_PIN_13, RESET);
-//	HAL_Delay(500);
+    currentTick = HAL_GetTick();
 
-	/* Process CLI */
-	SVC_CLI_Process();
+    /* Non-blocking heartbeat LED */
+    if ((currentTick - heartbeatTick) >= 500U)
+    {
+        heartbeatTick = currentTick;
 
-    /* Application command processing */
+        HAL_GPIO_TogglePin(GPIOB, GPIO_PIN_13);
+    }
+
+    /* Process CLI */
+    SVC_CLI_Process();
+
+    /* Process application commands */
     APP_Command_Process();
 
-    /* Gauge monitoring state machine */
-    GAUGE_MONITOR_Process();
+    /* Process safety monitoring state machine */
+    BQ41Z90_SAFETY_Process();
 
-	//Device scanning
-//    APP_SMBUS_Scan();
+    /*
+     * Do not run GAUGE_MONITOR_Process() simultaneously
+     * until SMBus transaction arbitration is implemented.
+     */
+//    GAUGE_MONITOR_Process();
 
+    /* Print once after scan completion */
+    if ((BQ41Z90_SAFETY_IsMonitoringComplete() != 0U) && (statusReportPrinted == 0U))
+    {
+        status = BQ41Z90_SAFETY_GetData();
+
+        LOG_INFO("BQ", "--------------------------------");
+
+        LOG_INFO("BQ", "Safety Alert        : 0x%08lX",
+                 (unsigned long)status->safetyAlert);
+
+        LOG_INFO("BQ", "Safety Status       : 0x%08lX",
+                 (unsigned long)status->safetyStatus);
+
+        LOG_INFO("BQ", "PF Alert            : 0x%08lX",
+                 (unsigned long)status->pfAlert);
+
+        LOG_INFO("BQ", "PF Status           : 0x%08lX",
+                 (unsigned long)status->pfStatus);
+
+        LOG_INFO("BQ", "Operation Status    : 0x%08lX",
+                 (unsigned long)status->operationStatus);
+
+        LOG_INFO("BQ", "Charging Status     : 0x%08lX",
+                 (unsigned long)status->chargingStatus);
+
+        LOG_INFO("BQ", "Gauging Status       : 0x%08lX",
+                 (unsigned long)status->gaugingStatus);
+
+        LOG_INFO("BQ", "Manufacturing Status: 0x%04X",
+                 (unsigned int)status->manufacturingStatus);
+
+        LOG_INFO("BQ", "Valid Mask          : 0x%08lX",
+                 (unsigned long)status->validMask);
+
+        LOG_INFO("BQ", "Error Mask          : 0x%08lX",
+                 (unsigned long)status->errorMask);
+
+        LOG_INFO("BQ", "--------------------------------");
+
+        statusReportPrinted = 1U;
+        lastStatusScanTick = currentTick;
+    }
+
+    /* Restart scan after refresh interval */
+    if ((statusReportPrinted != 0U) && ((currentTick - lastStatusScanTick) >=BQ_STATUS_REFRESH_INTERVAL_MS))
+    {
+        if (BQ41Z90_SAFETY_StartMonitoring() == HAL_OK)
+        {
+            statusReportPrinted = 0U;
+            LOG_INFO("BQ", "Starting next status scan");
+        }
+    }
 }
 
 

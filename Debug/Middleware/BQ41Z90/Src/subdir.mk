@@ -5,12 +5,15 @@
 
 # Add inputs and outputs from these tool invocations to the build variables 
 C_SRCS += \
+../Middleware/BQ41Z90/Src/bq41z90_safety.c \
 ../Middleware/BQ41Z90/Src/svc_bq41z90.c 
 
 OBJS += \
+./Middleware/BQ41Z90/Src/bq41z90_safety.o \
 ./Middleware/BQ41Z90/Src/svc_bq41z90.o 
 
 C_DEPS += \
+./Middleware/BQ41Z90/Src/bq41z90_safety.d \
 ./Middleware/BQ41Z90/Src/svc_bq41z90.d 
 
 
@@ -21,7 +24,7 @@ Middleware/BQ41Z90/Src/%.o Middleware/BQ41Z90/Src/%.su Middleware/BQ41Z90/Src/%.
 clean: clean-Middleware-2f-BQ41Z90-2f-Src
 
 clean-Middleware-2f-BQ41Z90-2f-Src:
-	-$(RM) ./Middleware/BQ41Z90/Src/svc_bq41z90.cyclo ./Middleware/BQ41Z90/Src/svc_bq41z90.d ./Middleware/BQ41Z90/Src/svc_bq41z90.o ./Middleware/BQ41Z90/Src/svc_bq41z90.su
+	-$(RM) ./Middleware/BQ41Z90/Src/bq41z90_safety.cyclo ./Middleware/BQ41Z90/Src/bq41z90_safety.d ./Middleware/BQ41Z90/Src/bq41z90_safety.o ./Middleware/BQ41Z90/Src/bq41z90_safety.su ./Middleware/BQ41Z90/Src/svc_bq41z90.cyclo ./Middleware/BQ41Z90/Src/svc_bq41z90.d ./Middleware/BQ41Z90/Src/svc_bq41z90.o ./Middleware/BQ41Z90/Src/svc_bq41z90.su
 
 .PHONY: clean-Middleware-2f-BQ41Z90-2f-Src
 

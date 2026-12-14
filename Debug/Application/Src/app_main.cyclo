@@ -1,2 +1,2 @@
-../Application/Src/app_main.c:34:6:APP_Main_Init	2
-../Application/Src/app_main.c:69:6:APP_Main_Process	1
+../Application/Src/app_main.c:31:6:APP_Main_Init	3
+../Application/Src/app_main.c:69:6:APP_Main_Process	7

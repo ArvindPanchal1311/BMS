@@ -68,7 +68,7 @@ static uint8_t cellRequestInProgress = 0U;
 static volatile uint8_t cellCallbackDone = 0U;
 static volatile HAL_StatusTypeDef cellCallbackStatus = HAL_ERROR;
 static volatile uint16_t cellCallbackLength = 0U;
-static uint8_t cellResponse[GAUGE_MAC_CELL_DATA_SIZE];
+static uint8_t cellResponse[BQ41Z90_GAUGE_MAC_CELL_DATA_SIZE];
 
 /* Callback declaration */
 
@@ -397,7 +397,7 @@ void GAUGE_MONITOR_ProcessCells(void)
         cellCallbackDone = 0U;
         cellRequestInProgress = 0U;
 
-        if ((cellCallbackStatus == HAL_OK) && (cellCallbackLength == GAUGE_MAC_CELL_DATA_SIZE))
+        if ((cellCallbackStatus == HAL_OK) && (cellCallbackLength == BQ41Z90_GAUGE_MAC_CELL_DATA_SIZE))
         {
             GAUGE_MONITOR_StoreCellData(
                 cellReadIndex,
@@ -430,7 +430,7 @@ void GAUGE_MONITOR_ProcessCells(void)
 
     /* Generate MAC command: 0x0300 + cell index */
 
-    macCommand = GAUGE_MAC_CELL_BASE + cellReadIndex;
+    macCommand = BQ41Z90_GAUGE_MAC_IVT_DATA_BASE + cellReadIndex;
 
     status = SVC_BQ41Z90_MA_ReadBlock(
         macCommand,
@@ -535,9 +535,9 @@ static void GAUGE_MONITOR_CellReadCallback(
 {
     (void)context;
 
-    if ((status == HAL_OK) && (data != NULL) && (length == GAUGE_MAC_CELL_DATA_SIZE))
+    if ((status == HAL_OK) && (data != NULL) && (length == BQ41Z90_GAUGE_MAC_CELL_DATA_SIZE))
     {
-        memcpy(cellResponse, data, GAUGE_MAC_CELL_DATA_SIZE);
+        memcpy(cellResponse, data, BQ41Z90_GAUGE_MAC_CELL_DATA_SIZE);
 
         cellCallbackStatus = HAL_OK;
         cellCallbackLength = length;

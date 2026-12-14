@@ -1,6 +1,8 @@
-../Middleware/BQ41Z90/Src/svc_bq41z90.c:47:13:SVC_BQ41Z90_MA_Complete	32	static
-../Middleware/BQ41Z90/Src/svc_bq41z90.c:71:19:SVC_BQ41Z90_SBS_ReadWord	24	static
-../Middleware/BQ41Z90/Src/svc_bq41z90.c:89:19:SVC_BQ41Z90_SBS_WriteWord	32	static
-../Middleware/BQ41Z90/Src/svc_bq41z90.c:109:19:SVC_BQ41Z90_MA_ReadBlock	40	static
-../Middleware/BQ41Z90/Src/svc_bq41z90.c:163:13:SVC_BQ41Z90_MA_WriteCallback	40	static
-../Middleware/BQ41Z90/Src/svc_bq41z90.c:205:13:SVC_BQ41Z90_MA_ReadCallback	24	static
+../Middleware/BQ41Z90/Src/svc_bq41z90.c:48:19:SVC_SMBUS_Init	16	static
+../Middleware/BQ41Z90/Src/svc_bq41z90.c:52:13:SVC_BQ41Z90_MA_Complete	32	static
+../Middleware/BQ41Z90/Src/svc_bq41z90.c:76:19:SVC_BQ41Z90_SBS_ReadWord	24	static
+../Middleware/BQ41Z90/Src/svc_bq41z90.c:94:19:SVC_BQ41Z90_SBS_WriteWord	32	static
+../Middleware/BQ41Z90/Src/svc_bq41z90.c:114:19:SVC_BQ41Z90_MA_Command	32	static
+../Middleware/BQ41Z90/Src/svc_bq41z90.c:119:19:SVC_BQ41Z90_MA_ReadBlock	40	static
+../Middleware/BQ41Z90/Src/svc_bq41z90.c:173:13:SVC_BQ41Z90_MA_WriteCallback	40	static
+../Middleware/BQ41Z90/Src/svc_bq41z90.c:215:13:SVC_BQ41Z90_MA_ReadCallback	24	static

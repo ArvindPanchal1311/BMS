@@ -28,8 +28,10 @@ Application/Src/app_command.o: ../Application/Src/app_command.c \
  ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_smbus.h \
  ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_uart.h \
  ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_uart_ex.h \
+ ../Middleware/BQ41Z90/Inc/bq41z90_commands.h \
  ../Application/Inc/manufacturer_access.h \
  ../Middleware/BQ41Z90/Inc/svc_bq41z90.h ../Drivers/SMBus/Inc/drv_smbus.h \
+ ../Middleware/BQ41Z90/Inc/bq41z90_commands.h \
  ../Middleware/LOGGING/Inc/svc_log.h
 ../Application/Inc/app_commnad.h:
 ../Application/Inc/gauge_monitor.h:
@@ -62,7 +64,9 @@ Application/Src/app_command.o: ../Application/Src/app_command.c \
 ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_smbus.h:
 ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_uart.h:
 ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_uart_ex.h:
+../Middleware/BQ41Z90/Inc/bq41z90_commands.h:
 ../Application/Inc/manufacturer_access.h:
 ../Middleware/BQ41Z90/Inc/svc_bq41z90.h:
 ../Drivers/SMBus/Inc/drv_smbus.h:
+../Middleware/BQ41Z90/Inc/bq41z90_commands.h:
 ../Middleware/LOGGING/Inc/svc_log.h:

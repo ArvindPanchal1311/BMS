@@ -2,10 +2,10 @@
 ../Middleware/CLI/Src/svc_cli.c:36:13:CLI_Send	16	static
 ../Middleware/CLI/Src/svc_cli.c:45:13:CLI_NormalizeCommand	32	static
 ../Middleware/CLI/Src/svc_cli.c:83:13:CLI_CommandHelp	8	static
-../Middleware/CLI/Src/svc_cli.c:100:13:CLI_CommandPing	8	static
-../Middleware/CLI/Src/svc_cli.c:106:13:CLI_CommandStatus	8	static
-../Middleware/CLI/Src/svc_cli.c:117:13:CLI_CommandClear	8	static
-../Middleware/CLI/Src/svc_cli.c:126:13:CLI_ExecuteCommand	16	static
-../Middleware/CLI/Src/svc_cli.c:166:6:SVC_CLI_Init	8	static
-../Middleware/CLI/Src/svc_cli.c:180:13:CLI_ProcessCharacter	16	static
-../Middleware/CLI/Src/svc_cli.c:240:6:SVC_CLI_Process	80	static
+../Middleware/CLI/Src/svc_cli.c:101:13:CLI_CommandPing	8	static
+../Middleware/CLI/Src/svc_cli.c:107:13:CLI_CommandStatus	8	static
+../Middleware/CLI/Src/svc_cli.c:118:13:CLI_CommandClear	8	static
+../Middleware/CLI/Src/svc_cli.c:127:13:CLI_ExecuteCommand	16	static
+../Middleware/CLI/Src/svc_cli.c:167:6:SVC_CLI_Init	8	static
+../Middleware/CLI/Src/svc_cli.c:181:13:CLI_ProcessCharacter	16	static
+../Middleware/CLI/Src/svc_cli.c:241:6:SVC_CLI_Process	80	static

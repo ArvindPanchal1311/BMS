@@ -1,0 +1,12 @@
+../Middleware/BQ41Z90/Src/bq41z90_safety.c:66:17:BQ41Z90_SAFETY_DecodeValue	4
+../Middleware/BQ41Z90/Src/bq41z90_safety.c:88:13:BQ41Z90_SAFETY_StoreValue	9
+../Middleware/BQ41Z90/Src/bq41z90_safety.c:138:13:BQ41Z90_SAFETY_ReadCallback	6
+../Middleware/BQ41Z90/Src/bq41z90_safety.c:206:26:BQ41Z90_SAFETY_StartRequest	4
+../Middleware/BQ41Z90/Src/bq41z90_safety.c:241:26:BQ41Z90_SAFETY_StartScan	6
+../Middleware/BQ41Z90/Src/bq41z90_safety.c:274:6:BQ41Z90_SAFETY_Init	1
+../Middleware/BQ41Z90/Src/bq41z90_safety.c:293:19:BQ41Z90_SAFETY_ReadStatus	1
+../Middleware/BQ41Z90/Src/bq41z90_safety.c:305:19:BQ41Z90_SAFETY_StartMonitoring	1
+../Middleware/BQ41Z90/Src/bq41z90_safety.c:312:6:BQ41Z90_SAFETY_Process	8
+../Middleware/BQ41Z90/Src/bq41z90_safety.c:365:29:BQ41Z90_SAFETY_GetData	1
+../Middleware/BQ41Z90/Src/bq41z90_safety.c:377:9:BQ41Z90_SAFETY_IsFaultActive	5
+../Middleware/BQ41Z90/Src/bq41z90_safety.c:399:9:BQ41Z90_SAFETY_IsMonitoringComplete	3

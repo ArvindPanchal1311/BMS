@@ -9,6 +9,8 @@
 
 #include "gauge_monitor.h"
 #include "manufacturer_access.h"
+#include "bq41z90_commands.h"
+
 #include "svc_bq41z90.h"
 #include "svc_log.h"
 

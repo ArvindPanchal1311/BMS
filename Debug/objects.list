@@ -31,6 +31,7 @@
 "./Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_uart.o"
 "./Drivers/STM32F3xx_HAL_Driver/Src/stm32f3xx_hal_uart_ex.o"
 "./Drivers/UART/Src/drv_uart_dma.o"
+"./Middleware/BQ41Z90/Src/bq41z90_safety.o"
 "./Middleware/BQ41Z90/Src/svc_bq41z90.o"
 "./Middleware/CLI/Src/svc_cli.o"
 "./Middleware/LOGGING/Src/svc_log.o"

@@ -111,6 +111,11 @@ HAL_StatusTypeDef SVC_BQ41Z90_SBS_WriteWord(
  * Manufacturer Access - Read Block
  *----------------------------------------------------------*/
 
+HAL_StatusTypeDef SVC_BQ41Z90_MA_Command(uint16_t macCommand, SVC_BQ41Z90_Callback callback, void *context)
+{
+	return DRV_SMBUS_WriteWord(BQ41Z90_I2C_ADDRESS,BQ41Z90_SBS_CMD_MANUFACTURER_ACCESS, macCommand, callback, context);
+}
+
 HAL_StatusTypeDef SVC_BQ41Z90_MA_ReadBlock(
     uint16_t macCommand,
     SVC_BQ41Z90_Callback callback,
@@ -144,7 +149,7 @@ HAL_StatusTypeDef SVC_BQ41Z90_MA_ReadBlock(
      */
     status = DRV_SMBUS_WriteBlock(
         BQ41Z90_I2C_ADDRESS,
-        BQ41Z90_MA_BLOCK_ACCESS,
+		BQ41Z90_SBS_CMD_MANUFACTURER_BLOCK,
         commandData,
         sizeof(commandData),
         SVC_BQ41Z90_MA_WriteCallback,
@@ -190,7 +195,7 @@ static void SVC_BQ41Z90_MA_WriteCallback(
      */
     nextStatus = DRV_SMBUS_ReadBlock(
         BQ41Z90_I2C_ADDRESS,
-        BQ41Z90_MA_BLOCK_ACCESS,
+		BQ41Z90_SBS_CMD_MANUFACTURER_BLOCK,
         bq41z90.responseBuffer,
         BQ41Z90_MA_MAX_RESPONSE_SIZE,
         SVC_BQ41Z90_MA_ReadCallback,

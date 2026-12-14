@@ -11,13 +11,13 @@
 #include "main.h"
 #include <stdint.h>
 
+#include "bq41z90_commands.h"
+
 /* Gauge monitoring configuration */
 
 #define GAUGE_MONITOR_INTERVAL_MS       2000U
 #define GAUGE_MONITOR_CELL_COUNT        4U
-#define GAUGE_MAC_CELL_BASE         0x0300U
 
-#define GAUGE_MAC_CELL_DATA_SIZE    34U
 
 /* Gauge monitoring data */
 

@@ -6,9 +6,9 @@
 ../Application/Src/gauge_monitor.c:264:6:GAUGE_MONITOR_Init	1
 ../Application/Src/gauge_monitor.c:283:6:GAUGE_MONITOR_Process	12
 ../Application/Src/gauge_monitor.c:383:6:GAUGE_MONITOR_ProcessCells	10
-../Application/Src/gauge_monitor.c:460:6:GAUGE_MONITOR_Start	2
-../Application/Src/gauge_monitor.c:476:6:GAUGE_MONITOR_CellStatusStart	2
-../Application/Src/gauge_monitor.c:495:6:GAUGE_MONITOR_Stop	1
-../Application/Src/gauge_monitor.c:504:27:GAUGE_MONITOR_GetData	1
-../Application/Src/gauge_monitor.c:512:13:GAUGE_MONITOR_ReadCallback	5
-../Application/Src/gauge_monitor.c:531:13:GAUGE_MONITOR_CellReadCallback	6
+../Application/Src/gauge_monitor.c:459:6:GAUGE_MONITOR_Start	2
+../Application/Src/gauge_monitor.c:475:6:GAUGE_MONITOR_CellStatusStart	2
+../Application/Src/gauge_monitor.c:494:6:GAUGE_MONITOR_Stop	1
+../Application/Src/gauge_monitor.c:503:27:GAUGE_MONITOR_GetData	1
+../Application/Src/gauge_monitor.c:511:13:GAUGE_MONITOR_ReadCallback	5
+../Application/Src/gauge_monitor.c:530:13:GAUGE_MONITOR_CellReadCallback	6

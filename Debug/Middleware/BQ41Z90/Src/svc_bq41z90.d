@@ -28,7 +28,8 @@ Middleware/BQ41Z90/Src/svc_bq41z90.o: \
  ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_pwr_ex.h \
  ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_smbus.h \
  ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_uart.h \
- ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_uart_ex.h
+ ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_uart_ex.h \
+ ../Middleware/BQ41Z90/Inc/bq41z90_commands.h
 ../Middleware/BQ41Z90/Inc/svc_bq41z90.h:
 ../Drivers/SMBus/Inc/drv_smbus.h:
 ../Core/Inc/main.h:
@@ -60,3 +61,4 @@ Middleware/BQ41Z90/Src/svc_bq41z90.o: \
 ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_smbus.h:
 ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_uart.h:
 ../Drivers/STM32F3xx_HAL_Driver/Inc/stm32f3xx_hal_uart_ex.h:
+../Middleware/BQ41Z90/Inc/bq41z90_commands.h:
