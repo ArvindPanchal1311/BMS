@@ -1,0 +1,11 @@
+../Middleware/BQ41Z90/Src/bq41z90_status_decode.c:12:6:BQ41Z90_STATUS_Decode	3
+../Middleware/BQ41Z90/Src/bq41z90_status_decode.c:86:6:BQ41Z90_DecodeSafetyAlert	2
+../Middleware/BQ41Z90/Src/bq41z90_status_decode.c:119:6:BQ41Z90_DecodeSafetyStatus	2
+../Middleware/BQ41Z90/Src/bq41z90_status_decode.c:154:6:BQ41Z90_DecodePFAlert	2
+../Middleware/BQ41Z90/Src/bq41z90_status_decode.c:189:6:BQ41Z90_DecodePFStatus	2
+../Middleware/BQ41Z90/Src/bq41z90_status_decode.c:228:6:BQ41Z90_DecodeOperationStatus	2
+../Middleware/BQ41Z90/Src/bq41z90_status_decode.c:272:6:BQ41Z90_DecodeTemperatureRange	2
+../Middleware/BQ41Z90/Src/bq41z90_status_decode.c:292:6:BQ41Z90_DecodeChargingFlags	2
+../Middleware/BQ41Z90/Src/bq41z90_status_decode.c:320:9:BQ41Z90_DecodeChargingResponse	6
+../Middleware/BQ41Z90/Src/bq41z90_status_decode.c:353:6:BQ41Z90_DecodeGaugingStatus	2
+../Middleware/BQ41Z90/Src/bq41z90_status_decode.c:384:6:BQ41Z90_DecodeManufacturingStatus	2

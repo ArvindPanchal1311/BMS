@@ -26,6 +26,12 @@ static uint32_t heartbeatTick = 0U;
 
 extern SMBUS_HandleTypeDef hsmbus1;
 
+static BQ41Z90_SafetyFlags_t safetyFlags;
+
+static void BQ41Z90_DecodeSafetyStatus(uint32_t status)
+{
+    safetyFlags.overcharge = ((status & BQ41Z90_SAFETY_STATUS_OC_MASK) != 0U) ? 1U : 0U;
+}
 /* Application initialization */
 
 void APP_Main_Init(void)
@@ -134,6 +140,10 @@ void APP_Main_Process(void)
                  (unsigned long)status->errorMask);
 
         LOG_INFO("BQ", "--------------------------------");
+
+        BQ41Z90_DecodeSafetyStatus(status->safetyStatus);
+
+        LOG_INFO("BQ", "Overcharge (OC): %s", safetyFlags.overcharge ? "ACTIVE" : "INACTIVE");
 
         statusReportPrinted = 1U;
         lastStatusScanTick = currentTick;

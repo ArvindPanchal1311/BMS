@@ -43,15 +43,6 @@
 #define BQ41Z90_MA_CMD_FIRMWARE_VERSION       0x0002U
 #define BQ41Z90_MA_CMD_CHEMISTRY_ID           0x0006U
 
-#define BQ41Z90_MA_CMD_SAFETY_ALERT           0x0050U
-#define BQ41Z90_MA_CMD_SAFETY_STATUS          0x0051U
-#define BQ41Z90_MA_CMD_PF_ALERT              0x0052U
-#define BQ41Z90_MA_CMD_PF_STATUS             0x0053U
-#define BQ41Z90_MA_CMD_OPERATION_STATUS       0x0054U
-#define BQ41Z90_MA_CMD_CHARGING_STATUS        0x0055U
-#define BQ41Z90_MA_CMD_MANUFACTURING_STATUS   0x0057U
-
-
 /*=========================================================
  * FET CONTROL SUBCOMMANDS
  *=========================================================*/

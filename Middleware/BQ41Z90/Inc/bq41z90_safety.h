@@ -50,7 +50,7 @@ typedef enum
 #define BQ41Z90_STATUS_VALID_GAUGING 		(1UL << BQ41Z90_STATUS_GAUGING)
 #define BQ41Z90_STATUS_VALID_MANUFACTURING  (1UL << BQ41Z90_STATUS_MANUFACTURING)
 
-
+#define BQ41Z90_SAFETY_STATUS_OC_MASK    (1UL << 22)
 /*----------------------------------------------------------
  * Safety and status monitoring data
  *----------------------------------------------------------*/
@@ -83,6 +83,13 @@ typedef struct
     volatile uint8_t readPending;
 
 } BQ41Z90_SafetyData_t;
+
+
+typedef struct
+{
+    uint8_t overcharge;
+} BQ41Z90_SafetyFlags_t;
+
 
 /*----------------------------------------------------------
  * Public APIs

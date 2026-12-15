@@ -54,10 +54,6 @@ static const BQ41Z90_StatusDescriptor_t statusTable[] =
 
 #define BQ41Z90_STATUS_TABLE_COUNT (sizeof(statusTable) / sizeof(statusTable[0]))
 
-/*----------------------------------------------------------
- * Private functions
- *----------------------------------------------------------*/
-
 /*
  * Decode little-endian status-register data.
  *
@@ -174,9 +170,15 @@ static void BQ41Z90_SAFETY_ReadCallback(
      * Command echo is little-endian.
      */
 
-    receivedCommand =
-        (uint16_t)data[0] |
-        ((uint16_t)data[1] << 8U);
+    /*Temporary for debugging*/
+//    LOG_INFO("safety", "Charging Status raw bytes:");
+//
+//    for (uint8_t i = 0; i < length; i++)
+//    {
+//        LOG_INFO("safety","Byte[%u] = 0x%02X", i, data[i]);
+//    }
+
+    receivedCommand = (uint16_t)data[0] | ((uint16_t)data[1] << 8U);
 
     if (receivedCommand != statusTable[currentIndex].command)
     {
