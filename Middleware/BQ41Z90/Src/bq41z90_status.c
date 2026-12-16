@@ -6,7 +6,7 @@
  * Author: Arvind
  */
 
-#include "bq41z90_safety.h"
+#include "bq41z90_status.h"
 #include "bq41z90_commands.h"
 #include "svc_bq41z90.h"
 #include "svc_log.h"
@@ -17,7 +17,8 @@
  * Private data
  *----------------------------------------------------------*/
 
-static BQ41Z90_SafetyData_t safetyData;
+static BQ41Z90_StatusRawData_t statusRawData;
+static BQ41Z90_StatusDecodedData_t statusDecodedData;
 
 static volatile uint8_t monitoringActive;
 static volatile uint8_t monitoringStarted;
@@ -59,7 +60,7 @@ static const BQ41Z90_StatusDescriptor_t statusTable[] =
  *
  * Supports payload lengths from 1 to 4 bytes.
  */
-static uint32_t BQ41Z90_SAFETY_DecodeValue(
+static uint32_t BQ41Z90_STATUS_DecodeValue(
     const uint8_t *data,
     uint8_t length)
 {
@@ -81,57 +82,47 @@ static uint32_t BQ41Z90_SAFETY_DecodeValue(
 
 /*----------------------------------------------------------*/
 
-static void BQ41Z90_SAFETY_StoreValue(
-    BQ41Z90_StatusIndex_t index,
-    uint32_t value)
+static void BQ41Z90_STATUS_StoreValue(BQ41Z90_StatusIndex_t index, uint32_t value)
 {
     switch (index)
     {
         case BQ41Z90_STATUS_SAFETY_ALERT:
-            safetyData.safetyAlert = value;
+            statusRawData.safetyAlert = value;
             break;
 
         case BQ41Z90_STATUS_SAFETY_STATUS:
-            safetyData.safetyStatus = value;
-            safetyData.valid = 1U;
+            statusRawData.safetyStatus = value;
+            statusRawData.valid = 1U;
             break;
 
         case BQ41Z90_STATUS_PF_ALERT:
-            safetyData.pfAlert = value;
+            statusRawData.pfAlert = value;
             break;
 
         case BQ41Z90_STATUS_PF_STATUS:
-            safetyData.pfStatus = value;
+            statusRawData.pfStatus = value;
             break;
 
         case BQ41Z90_STATUS_OPERATION:
-            safetyData.operationStatus = value;
-            break;
-
-        case BQ41Z90_STATUS_CHARGING:
-            safetyData.chargingStatus = value;
-            break;
-
-        case BQ41Z90_STATUS_GAUGING:
-            safetyData.gaugingStatus = value;
+            statusRawData.operationStatus = value;
             break;
 
         case BQ41Z90_STATUS_MANUFACTURING:
-            safetyData.manufacturingStatus = (uint16_t)value;
+            statusRawData.manufacturingStatus = (uint16_t)value;
             break;
 
         default:
             break;
     }
 
-    safetyData.validMask |= (1UL << (uint32_t)index);
+    statusRawData.validMask |= (1UL << (uint32_t)index);
 }
 
 /*----------------------------------------------------------
  * ManufacturerBlockAccess callback
  *----------------------------------------------------------*/
 
-static void BQ41Z90_SAFETY_ReadCallback(
+static void BQ41Z90_STATUS_ReadCallback(
     HAL_StatusTypeDef status,
     const uint8_t *data,
     uint16_t length,
@@ -143,7 +134,7 @@ static void BQ41Z90_SAFETY_ReadCallback(
 
     (void)context;
 
-    safetyData.readPending = 0U;
+    statusRawData.readPending = 0U;
 	
 	
     if (currentIndex >= BQ41Z90_STATUS_TABLE_COUNT)
@@ -156,7 +147,7 @@ static void BQ41Z90_SAFETY_ReadCallback(
     /* Check transaction status and response length */
     if ((status != HAL_OK) || (data == NULL) || (length != expectedLength))
     {
-        safetyData.errorMask |= (1UL << currentIndex);
+        statusRawData.errorMask |= (1UL << currentIndex);
         callbackDone = 1U;
         return;
     }
@@ -182,21 +173,39 @@ static void BQ41Z90_SAFETY_ReadCallback(
 
     if (receivedCommand != statusTable[currentIndex].command)
     {
-        safetyData.errorMask |= (1UL << currentIndex);
+        statusRawData.errorMask |= (1UL << currentIndex);
         callbackDone = 1U;
         return;
     }
 
-    /* Decode payload after the 2-byte command echo */
-    value = BQ41Z90_SAFETY_DecodeValue(
-        &data[2],
-        statusTable[currentIndex].dataLength
-    );
+    /* Preserve complete Charging/Gauging responses. Their payloads exceed
+     * the 4-byte limit of the generic status-value decoder.
+     */
+    if (statusTable[currentIndex].index == BQ41Z90_STATUS_CHARGING)
+    {
+        memcpy(statusRawData.chargingResponse, data,
+               sizeof(statusRawData.chargingResponse));
+        statusRawData.validMask |= BQ41Z90_STATUS_VALID_CHARGING;
+    }
+    else if (statusTable[currentIndex].index == BQ41Z90_STATUS_GAUGING)
+    {
+        memcpy(statusRawData.gaugingResponse, data,
+               sizeof(statusRawData.gaugingResponse));
+        statusRawData.validMask |= BQ41Z90_STATUS_VALID_GAUGING;
+    }
+    else
+    {
+        /* Decode payload after the 2-byte command echo. */
+        value = BQ41Z90_STATUS_DecodeValue(
+            &data[2],
+            statusTable[currentIndex].dataLength
+        );
 
-    BQ41Z90_SAFETY_StoreValue(
-        statusTable[currentIndex].index,
-        value
-    );
+        BQ41Z90_STATUS_StoreValue(
+            statusTable[currentIndex].index,
+            value
+        );
+    }
 
     callbackDone = 1U;
 }
@@ -205,11 +214,11 @@ static void BQ41Z90_SAFETY_ReadCallback(
  * Start one status-register request
  *----------------------------------------------------------*/
 
-static HAL_StatusTypeDef BQ41Z90_SAFETY_StartRequest(void)
+static HAL_StatusTypeDef BQ41Z90_STATUS_StartRequest(void)
 {
     HAL_StatusTypeDef status;
 
-    if (safetyData.readPending != 0U)
+    if (statusRawData.readPending != 0U)
     {
         return HAL_BUSY;
     }
@@ -219,18 +228,18 @@ static HAL_StatusTypeDef BQ41Z90_SAFETY_StartRequest(void)
         return HAL_ERROR;
     }
 
-    safetyData.readPending = 1U;
+    statusRawData.readPending = 1U;
 
     status = SVC_BQ41Z90_MA_ReadBlock(
         statusTable[currentIndex].command,
-        BQ41Z90_SAFETY_ReadCallback,
+        BQ41Z90_STATUS_ReadCallback,
         NULL
     );
 
     /* No callback is expected if the service rejects the request. */
     if (status != HAL_OK)
     {
-        safetyData.readPending = 0U;
+        statusRawData.readPending = 0U;
     }
 
     return status;
@@ -240,12 +249,12 @@ static HAL_StatusTypeDef BQ41Z90_SAFETY_StartRequest(void)
  * Start monitoring from selected register index
  *----------------------------------------------------------*/
 
-static HAL_StatusTypeDef BQ41Z90_SAFETY_StartScan(
+static HAL_StatusTypeDef BQ41Z90_STATUS_StartScan(
     uint8_t startIndex,
     uint8_t endIndex)
 {
     if ((monitoringActive != 0U) ||
-        (safetyData.readPending != 0U))
+        (statusRawData.readPending != 0U))
     {
         return HAL_BUSY;
     }
@@ -257,7 +266,8 @@ static HAL_StatusTypeDef BQ41Z90_SAFETY_StartScan(
         return HAL_ERROR;
     }
 
-    memset(&safetyData, 0, sizeof(safetyData));
+    memset(&statusRawData, 0, sizeof(statusRawData));
+    memset(&statusDecodedData, 0, sizeof(statusDecodedData));
 
     currentIndex = startIndex;
     monitoringEndIndex = endIndex;
@@ -270,12 +280,22 @@ static HAL_StatusTypeDef BQ41Z90_SAFETY_StartScan(
 }
 
 /*----------------------------------------------------------
+ * Finalize current scan and refresh decoded data.
+ *----------------------------------------------------------*/
+static void BQ41Z90_STATUS_FinalizeScan(void)
+{
+    BQ41Z90_STATUS_Decode(&statusRawData, &statusDecodedData);
+    monitoringActive = 0U;
+}
+
+/*----------------------------------------------------------
  * Public APIs
  *----------------------------------------------------------*/
 
-void BQ41Z90_SAFETY_Init(void)
+void BQ41Z90_STATUS_Init(void)
 {
-    memset(&safetyData, 0, sizeof(safetyData));
+    memset(&statusRawData, 0, sizeof(statusRawData));
+    memset(&statusDecodedData, 0, sizeof(statusDecodedData));
 
     monitoringActive = 0U;
     monitoringStarted = 0U;
@@ -292,9 +312,15 @@ void BQ41Z90_SAFETY_Init(void)
  *
  * Safety Status is register index 1.
  */
+HAL_StatusTypeDef BQ41Z90_STATUS_ReadSafetyStatus(void)
+{
+    return BQ41Z90_STATUS_StartScan(BQ41Z90_STATUS_SAFETY_STATUS,
+                                    BQ41Z90_STATUS_SAFETY_STATUS + 1U);
+}
+
 HAL_StatusTypeDef BQ41Z90_SAFETY_ReadStatus(void)
 {
-    return BQ41Z90_SAFETY_StartScan( BQ41Z90_STATUS_SAFETY_STATUS,BQ41Z90_STATUS_SAFETY_STATUS + 1U);
+    return BQ41Z90_STATUS_ReadSafetyStatus();
 }
 
 /*----------------------------------------------------------*/
@@ -304,14 +330,14 @@ HAL_StatusTypeDef BQ41Z90_SAFETY_ReadStatus(void)
  *
  * Reads all eight registers sequentially.
  */
-HAL_StatusTypeDef BQ41Z90_SAFETY_StartMonitoring(void)
+HAL_StatusTypeDef BQ41Z90_STATUS_StartMonitoring(void)
 {
-    return BQ41Z90_SAFETY_StartScan(0U, BQ41Z90_STATUS_TABLE_COUNT);
+    return BQ41Z90_STATUS_StartScan(0U, BQ41Z90_STATUS_TABLE_COUNT);
 }
 
 /*----------------------------------------------------------*/
 
-void BQ41Z90_SAFETY_Process(void)
+void BQ41Z90_STATUS_Process(void)
 {
     HAL_StatusTypeDef status;
 
@@ -321,7 +347,7 @@ void BQ41Z90_SAFETY_Process(void)
     }
 
     /* Wait for current asynchronous transaction */
-    if (safetyData.readPending != 0U)
+    if (statusRawData.readPending != 0U)
     {
         return;
     }
@@ -335,13 +361,13 @@ void BQ41Z90_SAFETY_Process(void)
 
         if (currentIndex >= monitoringEndIndex)
         {
-            monitoringActive = 0U;
+            BQ41Z90_STATUS_FinalizeScan();	//fill the bits of each register
             return;
         }
     }
 
     /* Start next status-register request */
-    status = BQ41Z90_SAFETY_StartRequest();
+    status = BQ41Z90_STATUS_StartRequest();
 
     if (status == HAL_BUSY)
     {
@@ -351,22 +377,27 @@ void BQ41Z90_SAFETY_Process(void)
 
     if (status != HAL_OK)
     {
-        safetyData.errorMask |= (1UL << currentIndex);
+        statusRawData.errorMask |= (1UL << currentIndex);
 
         currentIndex++;
 
         if (currentIndex >= monitoringEndIndex)
         {
-            monitoringActive = 0U;
+            BQ41Z90_STATUS_FinalizeScan();	//fill the bits of each register
         }
     }
 }
 
 /*----------------------------------------------------------*/
 
-const BQ41Z90_SafetyData_t *BQ41Z90_SAFETY_GetData(void)
+const BQ41Z90_StatusRawData_t *BQ41Z90_STATUS_GetData(void)
 {
-	return &safetyData;
+	return &statusRawData;
+}
+
+const BQ41Z90_StatusDecodedData_t *BQ41Z90_STATUS_GetDecodedData(void)
+{
+    return &statusDecodedData;
 }
 
 /*----------------------------------------------------------*/
@@ -376,29 +407,83 @@ const BQ41Z90_SafetyData_t *BQ41Z90_SAFETY_GetData(void)
  * 1 = Safety fault active OR Safety Status unavailable/error
  * 0 = Safety Status successfully read and no fault bits set
  */
-uint8_t BQ41Z90_SAFETY_IsFaultActive(void)
+uint8_t BQ41Z90_STATUS_IsSafetyFaultActive(void)
 {
-    if (safetyData.valid == 0U)
+    if (statusRawData.valid == 0U)
     {
         return 1U;
     }
 
-    if ((safetyData.validMask & BQ41Z90_STATUS_VALID_SAFETY_STATUS) == 0U)
+    if ((statusRawData.validMask & BQ41Z90_STATUS_VALID_SAFETY_STATUS) == 0U)
     {
         return 1U;
     }
 
-    if ((safetyData.errorMask & BQ41Z90_STATUS_VALID_SAFETY_STATUS) != 0U)
+    if ((statusRawData.errorMask & BQ41Z90_STATUS_VALID_SAFETY_STATUS) != 0U)
     {
         return 1U;
     }
 
-    return (safetyData.safetyStatus != 0U) ? 1U : 0U;
+    return (statusRawData.safetyStatus != 0U) ? 1U : 0U;
 }
 
 /*----------------------------------------------------------*/
 
-uint8_t BQ41Z90_SAFETY_IsMonitoringComplete(void)
+uint8_t BQ41Z90_STATUS_IsMonitoringComplete(void)
 {
     return ((monitoringStarted != 0U) && (monitoringActive == 0U)) ? 1U : 0U;
+}
+
+
+void BQ41Z90_STATUS_Decode(BQ41Z90_StatusRawData_t *rawData, BQ41Z90_StatusDecodedData_t *decodedData)
+{
+    if ((rawData == NULL) || (decodedData == NULL))
+    {
+        return;
+    }
+
+    /* Clear previous scan results so failed/invalid registers cannot leave
+     * stale decoded flags from an earlier scan.
+     */
+    memset(decodedData, 0, sizeof(*decodedData));
+
+    if ((rawData->validMask & BQ41Z90_STATUS_VALID_SAFETY_ALERT) != 0U)
+    {
+        BQ41Z90_DecodeSafetyAlert(rawData->safetyAlert, &decodedData->safetyAlertFlags);
+    }
+
+    if ((rawData->validMask & BQ41Z90_STATUS_VALID_SAFETY_STATUS) != 0U)
+    {
+        BQ41Z90_DecodeSafetyStatus(rawData->safetyStatus, &decodedData->safetyStatusFlags);
+    }
+
+    if ((rawData->validMask & BQ41Z90_STATUS_VALID_PF_ALERT) != 0U)
+    {
+        BQ41Z90_DecodePFAlert(rawData->pfAlert, &decodedData->pfAlertFlags);
+    }
+
+    if ((rawData->validMask & BQ41Z90_STATUS_VALID_PF_STATUS) != 0U)
+    {
+        BQ41Z90_DecodePFStatus(rawData->pfStatus, &decodedData->pfStatusFlags);
+    }
+
+    if ((rawData->validMask & BQ41Z90_STATUS_VALID_OPERATION) != 0U)
+    {
+        BQ41Z90_DecodeOperationStatus(rawData->operationStatus, &decodedData->operationStatusFlags);
+    }
+
+    if ((rawData->validMask & BQ41Z90_STATUS_VALID_CHARGING) != 0U)
+    {
+        (void)BQ41Z90_DecodeChargingResponse(rawData->chargingResponse, sizeof(rawData->chargingResponse), &decodedData->chargingData);
+    }
+
+    if ((rawData->validMask & BQ41Z90_STATUS_VALID_GAUGING) != 0U)
+    {
+        (void)BQ41Z90_DecodeGaugingResponse(rawData->gaugingResponse, sizeof(rawData->gaugingResponse), &decodedData->gaugingData);
+    }
+
+    if ((rawData->validMask & BQ41Z90_STATUS_VALID_MANUFACTURING) != 0U)
+    {
+        BQ41Z90_DecodeManufacturingStatus(rawData->manufacturingStatus, &decodedData->manufacturingFlags);
+    }
 }

@@ -6,82 +6,8 @@
  */
 
 #include "bq41z90_status_decode.h"
-#include  <stdio.h>
+#include "bq41z90_status.h"
 #include <string.h>
-
-void BQ41Z90_STATUS_Decode(const uint32_t raw[7],
-                           uint16_t manufacturingStatus,
-                           BQ41Z90_StatusDecoded_t *d)
-{
-    if ((raw == 0) || (d == 0))
-    {
-        return;
-    }
-
-    /* Raw order: SafetyAlert, SafetyStatus, PFAlert, PFStatus,
-       OperationStatus, ChargingStatus, GaugingStatus. */
-
-    d->safetyAlert = raw[0] &
-        (DEC_SA_OCDL | DEC_SA_COVL | DEC_SA_UTD | DEC_SA_UTC |
-         DEC_SA_PCHGC | DEC_SA_CHGV | DEC_SA_CHGC | DEC_SA_OC |
-         DEC_SA_CTOS | DEC_SA_PTOS | DEC_SA_OTF | DEC_SA_DCOT |
-         DEC_SA_CUVC | DEC_SA_OTD | DEC_SA_OTC | DEC_SA_ASCDL |
-         DEC_SA_ASCCL | DEC_SA_AOCDL | DEC_SA_AOCD | DEC_SA_OCD2 |
-         DEC_SA_OCD1 | DEC_SA_OCC2 | DEC_SA_OCC1 | DEC_SA_COV | DEC_SA_CUV);
-
-    d->safetyStatus = raw[1] &
-        (DEC_SS_OCDL | DEC_SS_COVL | DEC_SS_UTD | DEC_SS_UTC |
-         DEC_SS_PCHGC | DEC_SS_CHGV | DEC_SS_CHGC | DEC_SS_OC |
-         DEC_SS_CTO | DEC_SS_PTO | DEC_SS_HWDF | DEC_SS_OTF |
-         DEC_SS_CUVC | DEC_SS_OTD | DEC_SS_OTC | DEC_SS_ASCDL |
-         DEC_SS_ASCD | DEC_SS_AOCCL | DEC_SS_AOCC | DEC_SS_AOCDL |
-         DEC_SS_AOCD | DEC_SS_OCD2 | DEC_SS_OCD1 | DEC_SS_OCC2 |
-         DEC_SS_OCC1 | DEC_SS_COV | DEC_SS_CUV);
-
-    d->pfAlert = raw[2] &
-        (DEC_PFA_VSS | DEC_PFA_VREF | DEC_PFA_TS | DEC_PFA_2LVL |
-         DEC_PFA_AFEC | DEC_PFA_AFER | DEC_PFA_FUSE | DEC_PFA_OCDL |
-         DEC_PFA_DFETF | DEC_PFA_CFETF | DEC_PFA_ASCDL | DEC_PFA_AOCCL |
-         DEC_PFA_AOCDL | DEC_PFA_VIMA | DEC_PFA_VIMR | DEC_PFA_CD |
-         DEC_PFA_IMP | DEC_PFA_CB | DEC_PFA_QIM | DEC_PFA_SOTF |
-         DEC_PFA_COVL | DEC_PFA_SOT | DEC_PFA_SOCD | DEC_PFA_SOCC |
-         DEC_PFA_SOV | DEC_PFA_SUV);
-
-    d->pfStatus = raw[3] &
-        (DEC_PFS_VSS | DEC_PFS_VREF | DEC_PFS_TS | DEC_PFS_TMPC |
-         DEC_PFS_DFW | DEC_PFS_PFFORCE | DEC_PFS_NTC | DEC_PFS_2LVL |
-         DEC_PFS_AFEC | DEC_PFS_AFER | DEC_PFS_FUSE | DEC_PFS_OCDL |
-         DEC_PFS_DFETF | DEC_PFS_CFETF | DEC_PFS_ASCDL | DEC_PFS_AOCCL |
-         DEC_PFS_AOCDL | DEC_PFS_VIMA | DEC_PFS_VIMR | DEC_PFS_CD |
-         DEC_PFS_IMP | DEC_PFS_CB | DEC_PFS_QIM | DEC_PFS_SOTF |
-         DEC_PFS_COVL | DEC_PFS_SOT | DEC_PFS_SOCD | DEC_PFS_SOCC |
-         DEC_PFS_SOV | DEC_PFS_SUV);
-
-    /* Operation Status has no reserved bits in the TRM bit layout. */
-    d->operationStatus = raw[4];
-    d->securityMode = (uint8_t)((raw[4] >> 8U) & 0x03U);
-
-    d->chargingStatus = raw[5] &
-        (DEC_CHG_DEG_MASK | DEC_CHG_ERETM | DEC_CHG_ERM | DEC_CHG_NCT |
-         DEC_CHG_CCC | DEC_CHG_CVR | DEC_CHG_CCR | DEC_CHG_VCT |
-         DEC_CHG_MCHG | DEC_CHG_SU | DEC_CHG_IN | DEC_CHG_HV |
-         DEC_CHG_MV | DEC_CHG_LV | DEC_CHG_PV | DEC_CHG_OT |
-         DEC_CHG_HT | DEC_CHG_STH | DEC_CHG_RT | DEC_CHG_STL |
-         DEC_CHG_LT | DEC_CHG_UT);
-    d->degradationMode = (uint8_t)((raw[5] >> 22U) & 0x03U);
-
-    d->gaugingStatus = raw[6] &
-        (DEC_GS_VLB | DEC_GS_OCVFR | DEC_GS_LDMD | DEC_GS_RX |
-         DEC_GS_QMAX | DEC_GS_VDQ | DEC_GS_NSFM | DEC_GS_OCVPRED |
-         DEC_GS_SLPQMAX | DEC_GS_QEN | DEC_GS_VOK | DEC_GS_R_DIS |
-         DEC_GS_REST | DEC_GS_CF | DEC_GS_DSG | DEC_GS_EDV |
-         DEC_GS_BAL_EN | DEC_GS_TC | DEC_GS_TD | DEC_GS_FC | DEC_GS_FD);
-
-    d->manufacturingStatus = manufacturingStatus &
-        (DEC_MS_CAL_EN | DEC_MS_LT_TEST | DEC_MS_LED_EN | DEC_MS_FUSE_EN |
-         DEC_MS_BBR_EN | DEC_MS_PF_EN | DEC_MS_LF_EN | DEC_MS_FET_EN |
-         DEC_MS_GAUGE_EN | DEC_MS_DSG_EN | DEC_MS_CHG_EN | DEC_MS_PCHG_EN);
-}
 
 void BQ41Z90_DecodeSafetyAlert(uint32_t rawStatus, BQ41Z90_SafetyAlertFlags_t *flags)
 {
@@ -116,7 +42,7 @@ void BQ41Z90_DecodeSafetyAlert(uint32_t rawStatus, BQ41Z90_SafetyAlertFlags_t *f
 	flags->overcurrent_during_discharge_latch = (rawStatus >> 29U) & 1U;
 }
 
-void BQ41Z90_DecodeSafetyStatus(uint32_t rawStatus,BQ41Z90_SafetyFlags_t *flags)
+void BQ41Z90_DecodeSafetyStatus(uint32_t rawStatus,BQ41Z90_SafetyStatusFlags_t *flags)
 {
 	if (flags == NULL)
 	{
@@ -160,7 +86,7 @@ void BQ41Z90_DecodePFAlert(uint32_t rawStatus, BQ41Z90_PFAlertFlags_t *flags)
 	flags->vss_failure = (rawStatus >> 30U) & 1U;
 	flags->voltage_reference_failure = (rawStatus >> 29U) & 1U;
 	flags->thermistor_failure = (rawStatus >> 28U) & 1U;
-	flags->tmp468_comm_failure = (rawStatus >> 17) & 1U;
+	flags->tmp468_comm_failure = (rawStatus >> 27) & 1U;
 	flags->second_level_protector_failure = (rawStatus >> 22U) & 1U;
 	flags->afe_communication_failure = (rawStatus >> 21U) & 1U;
 	flags->afe_register_failure = (rawStatus >> 20U) & 1U;
@@ -350,35 +276,76 @@ uint8_t BQ41Z90_DecodeChargingResponse(const uint8_t *data, uint16_t length, BQ4
 }
 
 
-void BQ41Z90_DecodeGaugingStatus(uint32_t rawStatus,BQ41Z90_GaugingData_t *data)
+void BQ41Z90_DecodeGaugingStatus(uint16_t rawStatus, BQ41Z90_GaugingStatusFlags_t *flags)
 {
-	if (data == NULL)
+	if (flags == NULL)
 	{
 		return;
 	}
-	/* Gauging Status */
-	data->gauging.very_low_battery_warning = (uint8_t) ((rawStatus >> 21U) & 0x01U);
-	data->gauging.condition_flag = (uint8_t) ((rawStatus >> 7U) & 0x01U);
-	data->gauging.discharge_relax_state = (uint8_t) ((rawStatus >> 6U) & 0x01U);
-	data->gauging.end_of_discharge_voltage_reached = (uint8_t) ((rawStatus >> 5U) & 0x01U);
-	data->gauging.cell_balancing_allowed = (uint8_t) ((rawStatus >> 4U) & 0x01U);
-	data->gauging.terminate_charge = (uint8_t) ((rawStatus >> 3U) & 0x01U);
-	data->gauging.terminate_discharge = (uint8_t) ((rawStatus >> 2U) & 0x01U);
-	data->gauging.fully_charged = (uint8_t) ((rawStatus >> 1U) & 0x01U);
-	data->gauging.fully_discharged = (uint8_t) (rawStatus & 0x01U);
-	/* IT Status */
-	data->it.open_circuit_voltage_flat_region = (uint8_t) ((rawStatus >> 20U) & 0x01U);
-	data->it.load_mode = (uint8_t) ((rawStatus >> 19U) & 0x01U);
-	data->it.resistance_update_toggle = (uint8_t) ((rawStatus >> 18U) & 0x01U);
-	data->it.qmax_update_toggle = (uint8_t) ((rawStatus >> 17U) & 0x01U);
-	data->it.discharge_qualified_for_learning = (uint8_t) ((rawStatus >> 16U) & 0x01U);
-	data->it.negative_scale_factor_mode = (uint8_t) ((rawStatus >> 15U) & 0x01U);
-	data->it.open_circuit_voltage_prediction = (uint8_t) ((rawStatus >> 14U) & 0x01U);
-	data->it.sleep_mode_qmax_update = (uint8_t) ((rawStatus >> 13U) & 0x01U);
-	data->it.dynamic_ztrack_gauging_enabled = (uint8_t) ((rawStatus >> 12U) & 0x01U);
-	data->it.voltage_ok_for_qmax_update = (uint8_t) ((rawStatus >> 11U) & 0x01U);
-	data->it.resistance_updates_disabled = (uint8_t) ((rawStatus >> 10U) & 0x01U);
-	data->it.rest_ocv_reading_taken = (uint8_t) ((rawStatus >> 8U) & 0x01U);
+	flags->very_low_battery_warning = (rawStatus >> 8U) & 1U;
+	flags->condition_flag = (rawStatus >> 7U) & 1U;
+	flags->discharge_relax_state = (rawStatus >> 6U) & 1U;
+	flags->end_of_discharge_voltage_reached = (rawStatus >> 5U) & 1U;
+	flags->cell_balancing_allowed = (rawStatus >> 4U) & 1U;
+	flags->terminate_charge = (rawStatus >> 3U) & 1U;
+	flags->terminate_discharge = (rawStatus >> 2U) & 1U;
+	flags->fully_charged = (rawStatus >> 1U) & 1U;
+	flags->fully_discharged = rawStatus & 1U;
+
+}
+
+void BQ41Z90_DecodeITStatus(uint16_t rawStatus, BQ41Z90_ITStatusFlags_t *flags)
+{
+	if (flags == NULL)
+	{
+		return;
+	}
+	flags->open_circuit_voltage_flat_region = (rawStatus >> 12U) & 1U;
+	flags->load_mode = (rawStatus >> 11U) & 1U;
+	flags->resistance_update_toggle = (rawStatus >> 10U) & 1U;
+	flags->qmax_update_toggle = (rawStatus >> 9U) & 1U;
+	flags->discharge_qualified_for_learning = (rawStatus >> 8U) & 1U;
+	flags->negative_scale_factor_mode = (rawStatus >> 7U) & 1U;
+	flags->open_circuit_voltage_prediction = (rawStatus >> 6U) & 1U;
+	flags->sleep_mode_qmax_update = (rawStatus >> 5U) & 1U;
+	flags->dynamic_ztrack_gauging_enabled = (rawStatus >> 4U) & 1U;
+	flags->voltage_ok_for_qmax_update = (rawStatus >> 3U) & 1U;
+	flags->resistance_updates_disabled = (rawStatus >> 2U) & 1U;
+	flags->rest_ocv_reading_taken = (rawStatus & 1U);
+}
+
+uint8_t BQ41Z90_DecodeGaugingResponse(const uint8_t *data, uint16_t length, BQ41Z90_GaugingData_t *decodedData)
+{
+
+    if ((data == NULL) || (decodedData == NULL) || (length != 8U))
+    {
+        return 0U;
+    }
+
+    /* Validate ManufacturerAccess command echo */
+    if ((data[0] != 0x56U) || (data[1] != 0x00U))
+    {
+        return 0U;
+    }
+
+    memset(decodedData, 0, sizeof(*decodedData));
+
+    /*
+     * Bytes 2-5:
+     * 32-bit status data, little-endian.
+     */
+    decodedData->gaugingstatusRaw = ((uint16_t)data[2] | ((uint16_t)data[5] << 8U));
+    decodedData->itstatusRaw = ((uint16_t)data[3] | ((uint16_t)data[4] << 8U));
+
+    decodedData->additionalResponseBytes[0] = (uint8_t)data[6];
+    decodedData->additionalResponseBytes[1] = (uint8_t)data[7];
+
+    /* Gauging Status */
+    BQ41Z90_DecodeGaugingStatus(decodedData->gaugingstatusRaw, &decodedData->gauging);
+    /* IT Status */
+    BQ41Z90_DecodeITStatus(decodedData->itstatusRaw, &decodedData->it);
+
+    return 1U;
 }
 
 void BQ41Z90_DecodeManufacturingStatus(uint16_t rawStatus, BQ41Z90_ManufacturingFlags_t *flags)
@@ -403,3 +370,4 @@ void BQ41Z90_DecodeManufacturingStatus(uint16_t rawStatus, BQ41Z90_Manufacturing
 	flags->charge_fet_test_enabled = (uint8_t) ((rawStatus >> 1U) & 0x01U);
 	flags->precharge_fet_test_enabled = (uint8_t) (rawStatus & 0x01U);
 }
+

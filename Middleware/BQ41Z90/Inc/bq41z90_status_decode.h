@@ -9,7 +9,7 @@
 #define BQ41Z90_INC_BQ41Z90_STATUS_DECODE_H_
 
 #ifdef  __cplusplus
-extern "c" {
+extern "C" {
 #endif
 
 
@@ -232,36 +232,6 @@ extern "c" {
 #define DEC_MS_CHG_EN     (1U << 1)
 #define DEC_MS_PCHG_EN    (1U << 0)
 
-
-typedef struct
-{
-    /* Safety and Protection Status */
-    uint32_t safetyAlert;
-    uint32_t safetyStatus;
-    uint32_t pfAlert;
-    uint32_t pfStatus;
-
-    /* Operation Status */
-    uint32_t operationStatus;
-
-    /* Charging Status - 0x0055 */
-    uint8_t  temperatureRange;
-    uint16_t chargingStatus;
-
-    /* Gauging Status - 0x0056 */
-    uint16_t gaugingStatus;
-    uint16_t itStatus;
-
-    /* Manufacturing Status - 0x0057 */
-    uint16_t manufacturingStatus;
-
-    /* Extracted information */
-    uint8_t securityMode;       /* 1=Full Access, 2=Unsealed, 3=Sealed */
-    uint8_t degradationMode;    /* 0=None, 1=Cycle count, 2=SOH, 3=Runtime */
-
-} BQ41Z90_StatusDecoded_t;
-
-
 typedef struct
 {
     /* Cell voltage protections */
@@ -334,7 +304,7 @@ typedef struct
     uint32_t cell_overvoltage_latch             : 1;  /* Bit 28 */
     uint32_t overcurrent_during_discharge_latch : 1;  /* Bit 29 */
 
-} BQ41Z90_SafetyFlags_t;
+} BQ41Z90_SafetyStatusFlags_t;
 
 typedef struct
 {
@@ -509,15 +479,15 @@ typedef struct
 
 typedef struct
 {
-    uint8_t very_low_battery_warning			:1;     /* Bit 21 - VLB */
-    uint8_t condition_flag						:1;     /* Bit 7  - CF */
-    uint8_t discharge_relax_state				:1;     /* Bit 6  - DSG */
-    uint8_t end_of_discharge_voltage_reached	:1;     /* Bit 5 - EDV */
-    uint8_t cell_balancing_allowed				:1;     /* Bit 4  - BAL_EN */
-    uint8_t terminate_charge					:1;     /* Bit 3  - TC */
-    uint8_t terminate_discharge					:1;     /* Bit 2  - TD */
-    uint8_t fully_charged						:1;     /* Bit 1  - FC */
-    uint8_t fully_discharged					:1;     /* Bit 0  - FD */
+    uint8_t very_low_battery_warning			:1;     /* VLB */
+    uint8_t condition_flag						:1;     /*  CF */
+    uint8_t discharge_relax_state				:1;     /* DSG */
+    uint8_t end_of_discharge_voltage_reached	:1;     /* EDV */
+    uint8_t cell_balancing_allowed				:1;     /* BAL_EN */
+    uint8_t terminate_charge					:1;     /* TC */
+    uint8_t terminate_discharge					:1;     /* TD */
+    uint8_t fully_charged						:1;     /* FC */
+    uint8_t fully_discharged					:1;     /* FD */
 
 } BQ41Z90_GaugingStatusFlags_t;
 
@@ -526,24 +496,29 @@ typedef struct
  * --------------------------------------------------------- */
 typedef struct
 {
-    uint8_t open_circuit_voltage_flat_region		:1;       /* Bit 20 - OCVFR */
-    uint8_t load_mode								:1;       /* Bit 19 - LDMD */
-    uint8_t resistance_update_toggle				:1;       /* Bit 18 - RX */
-    uint8_t qmax_update_toggle						:1;       /* Bit 17 - QMax */
-    uint8_t discharge_qualified_for_learning		:1;       /* Bit 16 - VDQ */
-    uint8_t negative_scale_factor_mode				:1;       /* Bit 15 - NSFM */
-    uint8_t open_circuit_voltage_prediction			:1;       /* Bit 14 - OCVPRED */
-    uint8_t sleep_mode_qmax_update					:1;       /* Bit 13 - SLPQMAX */
-    uint8_t dynamic_ztrack_gauging_enabled			:1;       /* Bit 12 - QEN */
-    uint8_t voltage_ok_for_qmax_update				:1;       /* Bit 11 - VOK */
-    uint8_t resistance_updates_disabled				:1;       /* Bit 10 - R_DIS */
-    uint8_t rest_ocv_reading_taken					:1;       /* Bit 8 - REST */
+    uint8_t open_circuit_voltage_flat_region		:1;       /* OCVFR */
+    uint8_t load_mode								:1;       /* LDMD */
+    uint8_t resistance_update_toggle				:1;       /* RX */
+    uint8_t qmax_update_toggle						:1;       /* QMax */
+    uint8_t discharge_qualified_for_learning		:1;       /* VDQ */
+    uint8_t negative_scale_factor_mode				:1;       /* NSFM */
+    uint8_t open_circuit_voltage_prediction			:1;       /* OCVPRED */
+    uint8_t sleep_mode_qmax_update					:1;       /* SLPQMAX */
+    uint8_t dynamic_ztrack_gauging_enabled			:1;       /* QEN */
+    uint8_t voltage_ok_for_qmax_update				:1;       /* VOK */
+    uint8_t resistance_updates_disabled				:1;       /* R_DIS */
+    uint8_t rest_ocv_reading_taken					:1;       /* REST */
 
 } BQ41Z90_ITStatusFlags_t;
 
 /* Combined decoded result */
 typedef struct
 {
+	uint16_t gaugingstatusRaw;
+	uint16_t itstatusRaw;
+    /* Additional bytes preserved for future analysis */
+    uint8_t additionalResponseBytes[2];
+
     BQ41Z90_GaugingStatusFlags_t gauging;
     BQ41Z90_ITStatusFlags_t      it;
 
@@ -574,10 +549,24 @@ typedef struct
 } BQ41Z90_ManufacturingFlags_t;
 
 
-void BQ41Z90_STATUS_Decode(const uint32_t raw[7], uint16_t manufacturingStatus, BQ41Z90_StatusDecoded_t *decoded);
+typedef struct
+{
+    /* Decoded protection and operation flags */
+    BQ41Z90_SafetyAlertFlags_t safetyAlertFlags;
+    BQ41Z90_SafetyStatusFlags_t safetyStatusFlags;
+    BQ41Z90_PFAlertFlags_t pfAlertFlags;
+    BQ41Z90_PFStatusFlags_t pfStatusFlags;
+    BQ41Z90_OperationStatusFlags_t operationStatusFlags;
+    BQ41Z90_ManufacturingFlags_t manufacturingFlags;
+
+    /* Complete response data */
+    BQ41Z90_ChargingData_t chargingData;
+    BQ41Z90_GaugingData_t gaugingData;
+
+} BQ41Z90_StatusDecodedData_t;
 
 void BQ41Z90_DecodeSafetyAlert(uint32_t rawStatus, BQ41Z90_SafetyAlertFlags_t *flags);
-void BQ41Z90_DecodeSafetyStatus(uint32_t rawStatus,BQ41Z90_SafetyFlags_t *flags);
+void BQ41Z90_DecodeSafetyStatus(uint32_t rawStatus,BQ41Z90_SafetyStatusFlags_t *flags);
 void BQ41Z90_DecodePFAlert(uint32_t rawStatus, BQ41Z90_PFAlertFlags_t *flags);
 void BQ41Z90_DecodePFStatus(uint32_t rawStatus, BQ41Z90_PFStatusFlags_t *flags);
 void BQ41Z90_DecodeOperationStatus(uint32_t rawStatus,BQ41Z90_OperationStatusFlags_t *flags);
@@ -586,7 +575,11 @@ void BQ41Z90_DecodeTemperatureRange(uint8_t rawStatus, BQ41Z90_TemperatureRangeF
 void BQ41Z90_DecodeChargingFlags(uint16_t rawStatus, BQ41Z90_ChargingStatusFlags_t *flags);
 uint8_t BQ41Z90_DecodeChargingResponse(const uint8_t *data, uint16_t length, BQ41Z90_ChargingData_t *decodedData);
 
-void BQ41Z90_DecodeGaugingStatus(uint32_t rawStatus, BQ41Z90_GaugingData_t *data);
+void BQ41Z90_DecodeGaugingStatus(uint16_t rawStatus, BQ41Z90_GaugingStatusFlags_t *flags);
+void BQ41Z90_DecodeITStatus(uint16_t rawStatus, BQ41Z90_ITStatusFlags_t *flags);
+uint8_t BQ41Z90_DecodeGaugingResponse(const uint8_t *data, uint16_t length, BQ41Z90_GaugingData_t *decodedData);
+
+void BQ41Z90_DecodeManufacturingStatus(uint16_t rawStatus, BQ41Z90_ManufacturingFlags_t *flags);
 
 #ifdef __cplusplus
 }

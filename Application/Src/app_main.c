@@ -5,6 +5,7 @@
  *      Author: Arvind
  */
 
+#include <bq41z90_Status.h>
 #include "app_main.h"
 #include "main.h"
 
@@ -15,23 +16,16 @@
 #include "svc_log.h"
 #include "svc_cli.h"
 #include "svc_bq41z90.h"
-#include "bq41z90_safety.h"
 #include <stdint.h>
 
 #define BQ_STATUS_REFRESH_INTERVAL_MS    2000U
 
-static uint8_t statusReportPrinted = 0U;
+static uint8_t StatusReportPrinted = 0U;
 static uint32_t lastStatusScanTick = 0U;
 static uint32_t heartbeatTick = 0U;
 
 extern SMBUS_HandleTypeDef hsmbus1;
 
-static BQ41Z90_SafetyFlags_t safetyFlags;
-
-static void BQ41Z90_DecodeSafetyStatus(uint32_t status)
-{
-    safetyFlags.overcharge = ((status & BQ41Z90_SAFETY_STATUS_OC_MASK) != 0U) ? 1U : 0U;
-}
 /* Application initialization */
 
 void APP_Main_Init(void)
@@ -57,16 +51,16 @@ void APP_Main_Init(void)
 
     LOG_INFO("APP", "SMBus driver init SUCCESS");
 
-    BQ41Z90_SAFETY_Init();
+    BQ41Z90_STATUS_Init();
 
     GAUGE_MONITOR_Init();
 
-    statusReportPrinted = 0U;
+    StatusReportPrinted = 0U;
     lastStatusScanTick = HAL_GetTick();
 
-    if (BQ41Z90_SAFETY_StartMonitoring() == HAL_OK)
+    if (BQ41Z90_STATUS_StartMonitoring() == HAL_OK)
     {
-        LOG_INFO("BQ", "Initial status scan started");
+        LOG_INFO("BQ", "Initial rawStatus scan started");
     }
 }
 
@@ -74,7 +68,8 @@ void APP_Main_Init(void)
 
 void APP_Main_Process(void)
 {
-    const BQ41Z90_SafetyData_t *status;
+    const BQ41Z90_StatusRawData_t *rawData;
+    const BQ41Z90_StatusDecodedData_t * decodedData;
     uint32_t currentTick;
 
     currentTick = HAL_GetTick();
@@ -94,7 +89,7 @@ void APP_Main_Process(void)
     APP_Command_Process();
 
     /* Process safety monitoring state machine */
-    BQ41Z90_SAFETY_Process();
+    BQ41Z90_STATUS_Process();
 
     /*
      * Do not run GAUGE_MONITOR_Process() simultaneously
@@ -103,59 +98,56 @@ void APP_Main_Process(void)
 //    GAUGE_MONITOR_Process();
 
     /* Print once after scan completion */
-    if ((BQ41Z90_SAFETY_IsMonitoringComplete() != 0U) && (statusReportPrinted == 0U))
+    if ((BQ41Z90_STATUS_IsMonitoringComplete() != 0U) && (StatusReportPrinted == 0U))
     {
-        status = BQ41Z90_SAFETY_GetData();
+    	rawData = BQ41Z90_STATUS_GetData();
+    	decodedData = BQ41Z90_STATUS_GetDecodedData();
 
         LOG_INFO("BQ", "--------------------------------");
 
         LOG_INFO("BQ", "Safety Alert        : 0x%08lX",
-                 (unsigned long)status->safetyAlert);
+                 (unsigned long)rawData->safetyAlert);
 
-        LOG_INFO("BQ", "Safety Status       : 0x%08lX",
-                 (unsigned long)status->safetyStatus);
+        LOG_INFO("BQ", "Safety rawStatus       : 0x%08lX",
+                 (unsigned long)rawData->safetyStatus);
 
         LOG_INFO("BQ", "PF Alert            : 0x%08lX",
-                 (unsigned long)status->pfAlert);
+                 (unsigned long)rawData->pfAlert);
 
-        LOG_INFO("BQ", "PF Status           : 0x%08lX",
-                 (unsigned long)status->pfStatus);
+        LOG_INFO("BQ", "PF rawStatus           : 0x%08lX",
+                 (unsigned long)rawData->pfStatus);
 
-        LOG_INFO("BQ", "Operation Status    : 0x%08lX",
-                 (unsigned long)status->operationStatus);
+        LOG_INFO("BQ", "Operation rawStatus    : 0x%08lX",
+                 (unsigned long)rawData->operationStatus);
 
-        LOG_INFO("BQ", "Charging Status     : 0x%08lX",
-                 (unsigned long)status->chargingStatus);
+//        LOG_INFO("BQ", "Charging rawStatus     : 0x%08lX",
+//                 (unsigned long)rawStatus->chargingrawStatus);
+//
+//        LOG_INFO("BQ", "Gauging rawStatus       : 0x%08lX",
+//                 (unsigned long)rawStatus->gaugingrawStatus);
 
-        LOG_INFO("BQ", "Gauging Status       : 0x%08lX",
-                 (unsigned long)status->gaugingStatus);
-
-        LOG_INFO("BQ", "Manufacturing Status: 0x%04X",
-                 (unsigned int)status->manufacturingStatus);
+        LOG_INFO("BQ", "Manufacturing rawStatus: 0x%04X",
+                 (unsigned int)rawData->manufacturingStatus);
 
         LOG_INFO("BQ", "Valid Mask          : 0x%08lX",
-                 (unsigned long)status->validMask);
+                 (unsigned long)rawData->validMask);
 
         LOG_INFO("BQ", "Error Mask          : 0x%08lX",
-                 (unsigned long)status->errorMask);
+                 (unsigned long)rawData->errorMask);
 
         LOG_INFO("BQ", "--------------------------------");
 
-        BQ41Z90_DecodeSafetyStatus(status->safetyStatus);
-
-        LOG_INFO("BQ", "Overcharge (OC): %s", safetyFlags.overcharge ? "ACTIVE" : "INACTIVE");
-
-        statusReportPrinted = 1U;
+        StatusReportPrinted = 1U;
         lastStatusScanTick = currentTick;
     }
 
     /* Restart scan after refresh interval */
-    if ((statusReportPrinted != 0U) && ((currentTick - lastStatusScanTick) >=BQ_STATUS_REFRESH_INTERVAL_MS))
+    if ((StatusReportPrinted != 0U) && ((currentTick - lastStatusScanTick) >=BQ_STATUS_REFRESH_INTERVAL_MS))
     {
-        if (BQ41Z90_SAFETY_StartMonitoring() == HAL_OK)
+        if (BQ41Z90_STATUS_StartMonitoring() == HAL_OK)
         {
-            statusReportPrinted = 0U;
-            LOG_INFO("BQ", "Starting next status scan");
+        	StatusReportPrinted = 0U;
+            LOG_INFO("BQ", "Starting next rawStatus scan");
         }
     }
 }
@@ -167,7 +159,7 @@ void APP_Main_Process(void)
 /*
  void APP_SMBUS_Scan(void)
  {
- HAL_StatusTypeDef status;
+ HAL_rawStatusTypeDef rawStatus;
  uint8_t found = 0U;
 
  LOG_INFO("SMBUS", "Starting address scan...");
@@ -176,14 +168,14 @@ void APP_Main_Process(void)
  address <= SMBUS_SCAN_END_ADDR;
  address++)
  {
- status = HAL_SMBUS_IsDeviceReady(
+ rawStatus = HAL_SMBUS_IsDeviceReady(
  &hsmbus1,
  (uint16_t)(address << 1),
  2U,
  10U
  );
 
- if (status == HAL_OK)
+ if (rawStatus == HAL_OK)
  {
  LOG_INFO("SMBUS", "ACK FOUND at 7-bit address: 0x%02X",
  address);
