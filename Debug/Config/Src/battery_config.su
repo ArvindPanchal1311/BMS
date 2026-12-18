@@ -1,0 +1,3 @@
+../Config/Src/battery_config.c:24:24:BatteryConfig_Set	24	static
+../Config/Src/battery_config.c:85:24:BatteryConfig_Get	4	static
+../Config/Src/battery_config.c:99:6:BatteryConfig_Reset	32	static

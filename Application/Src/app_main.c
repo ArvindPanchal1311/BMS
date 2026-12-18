@@ -26,6 +26,11 @@ static uint32_t heartbeatTick = 0U;
 
 extern SMBUS_HandleTypeDef hsmbus1;
 
+//for testing purpose of DF read/write DATA flash
+#define BQ_DF_TEST_ADDRESS    0x4000U
+#define BQ_DF_DESIGCAP_ADDRESS    0x40FEU
+static void BQ_DataFlashReadTest(void);
+static void BQ_DataFlashReadCallback(HAL_StatusTypeDef status, const uint8_t *data, uint16_t length, void *context);
 /* Application initialization */
 
 void APP_Main_Init(void)
@@ -53,15 +58,16 @@ void APP_Main_Init(void)
 
     BQ41Z90_STATUS_Init();
 
-    GAUGE_MONITOR_Init();
-
-    StatusReportPrinted = 0U;
-    lastStatusScanTick = HAL_GetTick();
-
-    if (BQ41Z90_STATUS_StartMonitoring() == HAL_OK)
-    {
-        LOG_INFO("BQ", "Initial rawStatus scan started");
-    }
+    BQ_DataFlashReadTest();
+//    GAUGE_MONITOR_Init();
+//
+//    StatusReportPrinted = 0U;
+//    lastStatusScanTick = HAL_GetTick();
+//
+//    if (BQ41Z90_STATUS_StartMonitoring() == HAL_OK)
+//    {
+//        LOG_INFO("BQ", "Initial rawStatus scan started");
+//    }
 }
 
 /* Application processing */
@@ -69,7 +75,7 @@ void APP_Main_Init(void)
 void APP_Main_Process(void)
 {
     const BQ41Z90_StatusRawData_t *rawData;
-    const BQ41Z90_StatusDecodedData_t * decodedData;
+//    const BQ41Z90_StatusDecodedData_t * decodedData;
     uint32_t currentTick;
 
     currentTick = HAL_GetTick();
@@ -101,7 +107,7 @@ void APP_Main_Process(void)
     if ((BQ41Z90_STATUS_IsMonitoringComplete() != 0U) && (StatusReportPrinted == 0U))
     {
     	rawData = BQ41Z90_STATUS_GetData();
-    	decodedData = BQ41Z90_STATUS_GetDecodedData();
+//    	decodedData = BQ41Z90_STATUS_GetDecodedData();
 
         LOG_INFO("BQ", "--------------------------------");
 
@@ -195,3 +201,73 @@ void APP_Main_Process(void)
  }
  }
  */
+
+
+
+static void BQ_DataFlashReadTest(void)
+{
+    HAL_StatusTypeDef status;
+
+    LOG_INFO("DF"," Starting Data Flash read...\r\n");
+
+    status = SVC_BQ41Z90_DF_ReadBlock(
+    	BQ_DF_DESIGCAP_ADDRESS,
+        BQ_DataFlashReadCallback,
+        NULL
+    );
+
+    if (status != HAL_OK)
+    {
+    	LOG_INFO("DF","Request failed: %d\r\n", status);
+    }
+}
+
+
+static void BQ_DataFlashReadCallback(HAL_StatusTypeDef status, const uint8_t *data, uint16_t length, void *context)
+{
+    (void)context;
+
+    if (status != HAL_OK)
+    {
+        LOG_INFO("DF","Read failed: %d\r\n", status);
+        return;
+    }
+
+    if (data == NULL)
+    {
+        LOG_INFO("DF","Invalid response pointer\r\n");
+        return;
+    }
+
+    LOG_INFO("DF","Read successful\r\n");
+    LOG_INFO("DF","Response length: %u\r\n", length);
+
+    /* Print complete response */
+    LOG_INFO("DF","Response: ");
+
+    for (uint16_t i = 0; i < length; i++)
+    {
+        LOG_INFO("DF","%02X ", data[i]);
+    }
+
+    /* Check returned starting address */
+    if (length >= 2U)
+    {
+        uint16_t returnedAddress =
+            (uint16_t)data[0] |
+            ((uint16_t)data[1] << 8);
+
+        LOG_INFO("\r\nDF","Returned address: 0x%04X\r\n",
+               returnedAddress);
+
+        if (returnedAddress == BQ_DF_DESIGCAP_ADDRESS)
+        {
+            LOG_INFO("DF","Address verification PASS\r\n");
+        }
+        else
+        {
+            LOG_INFO("DF","Address verification FAIL\r\n");
+        }
+    }
+}
+

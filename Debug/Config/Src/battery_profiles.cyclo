@@ -1,0 +1,4 @@
+../Config/Src/battery_profiles.c:30:29:BatteryProfiles_GetById	1
+../Config/Src/battery_profiles.c:44:29:BatteryProfiles_GetByIndex	1
+../Config/Src/battery_profiles.c:55:10:BatteryProfiles_GetCount	1
+../Config/Src/battery_profiles.c:61:6:BatteryProfiles_IsChemistrySupported	2
