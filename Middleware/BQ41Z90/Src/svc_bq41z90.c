@@ -67,7 +67,7 @@ HAL_StatusTypeDef SVC_BQ41Z90_SBS_ReadWord(uint8_t command, SVC_BQ41Z90_Callback
 }
 
 /*----------------------------------------------------------
- * SBS - Write Word
+ * SBS - Write Word-Unsedtill now
  *----------------------------------------------------------*/
 
 HAL_StatusTypeDef SVC_BQ41Z90_SBS_WriteWord(uint8_t command, uint16_t value, SVC_BQ41Z90_Callback callback, void *context)
@@ -76,7 +76,7 @@ HAL_StatusTypeDef SVC_BQ41Z90_SBS_WriteWord(uint8_t command, uint16_t value, SVC
 }
 
 /*----------------------------------------------------------
- * Manufacturer Access - Read Block
+ * Manufacturer Access - Read Block-Unsedtill now
  *----------------------------------------------------------*/
 
 HAL_StatusTypeDef SVC_BQ41Z90_MA_Command(uint16_t macCommand, SVC_BQ41Z90_Callback callback, void *context)
@@ -143,7 +143,7 @@ HAL_StatusTypeDef SVC_BQ41Z90_DF_ReadBlock(uint16_t startAddress,SVC_BQ41Z90_Cal
 
 
 /*----------------------------------------------------------
- * Data Flash - Write Block
+ * Data Flash - Write Block-Unsedtill now
  *----------------------------------------------------------*/
 
 HAL_StatusTypeDef SVC_BQ41Z90_DF_WriteBlock(uint16_t startAddress, const uint8_t *data, uint8_t length,

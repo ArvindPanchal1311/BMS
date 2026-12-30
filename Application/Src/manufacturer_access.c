@@ -63,12 +63,7 @@ void BQ_FWVersionCallback(
 
 /* Chemistry ID Read callback */
 
-void BQ_ChemIDCallback(
-    HAL_StatusTypeDef status,
-    const uint8_t *data,
-    uint16_t length,
-    void *context
-)
+void BQ_ChemIDCallback(HAL_StatusTypeDef status, const uint8_t *data, uint16_t length, void *context)
 {
     (void)context;
 

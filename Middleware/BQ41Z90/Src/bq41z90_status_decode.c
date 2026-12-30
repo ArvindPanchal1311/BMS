@@ -9,6 +9,38 @@
 #include "bq41z90_status.h"
 #include <string.h>
 
+
+void BQ41Z90_DecodeBatteryMode(uint16_t rawValue, BQ41Z90_BatteryModeBits_t *flags)
+{
+	if (flags == NULL)
+	{
+		return;
+	}
+	flags->CC   = (rawValue >> 0) & 0x01U;
+	flags->PB   = (rawValue >> 1) & 0x01U;
+	flags->AM   = (rawValue >> 7) & 0x01U;
+	flags->CHGM = (rawValue >> 8) & 0x01U;
+	flags->CAPM = (rawValue >> 9) & 0x01U;
+}
+void BQ41Z90_DecodeBatteryStatus(uint16_t rawValue, BQ41Z90_BatteryStatusBits_t *flags)
+{
+	if (flags == NULL)
+	{
+		return;
+	}
+	flags->EC   = (rawValue >> 0)  & 0x0FU;
+	flags->FD   = (rawValue >> 4)  & 0x01U;
+	flags->FC   = (rawValue >> 5)  & 0x01U;
+	flags->DSG  = (rawValue >> 6)  & 0x01U;
+	flags->INIT = (rawValue >> 7)  & 0x01U;
+	flags->RTA  = (rawValue >> 8)  & 0x01U;
+	flags->RCA  = (rawValue >> 9)  & 0x01U;
+	flags->TDA  = (rawValue >> 11) & 0x01U;
+	flags->OTA  = (rawValue >> 12) & 0x01U;
+	flags->TCA  = (rawValue >> 14) & 0x01U;
+	flags->OCA  = (rawValue >> 15) & 0x01U;
+}
+
 void BQ41Z90_DecodeSafetyAlert(uint32_t rawStatus, BQ41Z90_SafetyAlertFlags_t *flags)
 {
 	if (flags == NULL)

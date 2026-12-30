@@ -23,15 +23,12 @@
 #define GAUGE_VALID_FULL_CHARGE_CAP    (1U << 5)
 
 /* Number of parameters to read */
-
 #define GAUGE_TOTAL_READS              6U
 
 /* Internal monitoring data */
-
 static GaugeMonitorData_t gaugeData;
 
 /* Read sequence */
-
 static const uint8_t gaugeCommands[GAUGE_TOTAL_READS] =
 {
     BQ41Z90_SBS_CMD_VOLTAGE,
